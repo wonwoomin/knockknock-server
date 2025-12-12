@@ -48,8 +48,9 @@ public class GlobalExceptionHandler {
         String message = ex.getBindingResult()
                 .getFieldErrors()
                 .stream()
+                .findFirst()
                 .map(err -> err.getField() + ": " + err.getDefaultMessage())
-                .collect(Collectors.joining(", "));
+                .orElse("요청 값이 올바르지 않습니다.");
 
 
         ErrorResponse body = ErrorResponse.builder()
@@ -73,8 +74,9 @@ public class GlobalExceptionHandler {
     ) {
         String message = ex.getConstraintViolations()
                 .stream()
+                .findFirst()
                 .map(v -> v.getPropertyPath() + ": " + v.getMessage())
-                .collect(Collectors.joining(", "));
+                .orElse("요청 값이 올바르지 않습니다.");
 
         ErrorResponse body = ErrorResponse.builder()
                 .status(HttpStatus.BAD_REQUEST.value())
