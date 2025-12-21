@@ -22,7 +22,7 @@ public class Note {
     private Long id;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false)  // 아직 유저 코드가 없어서 테스트용으로 임시적으로 nullable = true로 설정
     private User user;
 
     @ManyToOne(optional = true, fetch = FetchType.LAZY)
@@ -34,6 +34,10 @@ public class Note {
 
     @Column(nullable = false, columnDefinition = "MEDIUMTEXT") // HTML은 글자태그이미지 Base64 스타일등이 들어가서 매우 길어질 수 있음.그래서 일반 TEXT보다 더 큰 용량을 가진 MEDIUMTEXT를 사용.
     private String contentHtml;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Integer sortOrder = 0;
 
     @Column(nullable = false,
             columnDefinition = "DATETIME DEFAULT CURRENT_TIMESTAMP")
@@ -71,4 +75,3 @@ public class Note {
     @Builder.Default
     private Integer sortOrder = 0;
 }
-
