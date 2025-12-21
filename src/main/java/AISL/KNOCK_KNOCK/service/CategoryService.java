@@ -12,8 +12,10 @@ import AISL.KNOCK_KNOCK.entity.Category;
 import AISL.KNOCK_KNOCK.entity.User;
 import AISL.KNOCK_KNOCK.repository.CategoryRepository;
 import AISL.KNOCK_KNOCK.repository.UserRepository;
+import AISL.KNOCK_KNOCK.exception.ApiException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +28,16 @@ public class CategoryService {
 
     private final CategoryRepository categoryRepository;
     private final UserRepository userRepository;
+
+    private Category getOwnedCategory(Long userId, Long categoryId) {
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "카테고리를 찾을 수 없습니다. id=" + categoryId));
+
+        if (!category.getUser().getId().equals(userId)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "해당 카테고리에 접근할 권한이 없습니다.");
+        }
+        return category;
+    }
 
     // 카테고리 전체 조회
     @Transactional(readOnly = true)
