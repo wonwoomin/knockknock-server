@@ -66,5 +66,9 @@ public class Note {
             cascade = CascadeType.REMOVE,
             orphanRemoval = true)
     private List<QuizSession> quizSessions = new ArrayList<>();
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Integer sortOrder = 0;
 }
 
