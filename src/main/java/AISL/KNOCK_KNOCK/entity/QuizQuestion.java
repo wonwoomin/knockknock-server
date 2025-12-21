@@ -46,4 +46,3 @@ public class QuizQuestion {
     private LocalDateTime createdAt;
 }
 
-

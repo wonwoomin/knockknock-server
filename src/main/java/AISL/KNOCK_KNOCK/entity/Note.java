@@ -71,4 +71,3 @@ public class Note {
             orphanRemoval = true)
     private List<QuizSession> quizSessions = new ArrayList<>();
 }
-

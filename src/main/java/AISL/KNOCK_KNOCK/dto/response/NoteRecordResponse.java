@@ -1,4 +1,4 @@
-package AISL.KNOCK_KNOCK.dto.response.record;
+package AISL.KNOCK_KNOCK.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
