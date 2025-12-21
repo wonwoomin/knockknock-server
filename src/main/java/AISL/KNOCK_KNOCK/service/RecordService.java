@@ -10,6 +10,7 @@ import AISL.KNOCK_KNOCK.repository.QuizSessionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import AISL.KNOCK_KNOCK.dto.response.RecentSessionsResponse;
 
 import java.util.Comparator;
 import java.util.List;
@@ -152,4 +153,41 @@ public class RecordService {
         if (accuracy >= 50.0) return NoteRecordResponse.ScoreLevel.YELLOW;
         return NoteRecordResponse.ScoreLevel.RED;
     }
+    public RecentSessionsResponse getRecentSessions(Long userId, int limit) {
+
+        int safeLimit = Math.max(1, Math.min(limit, 50)); // 1~50 제한
+
+        List<QuizSession> sessions =
+                quizSessionRepository.findByUserIdAndFinishedAtIsNotNullOrderByFinishedAtDesc(userId);
+
+        List<RecentSessionsResponse.RecentSessionItem> items = sessions.stream()
+                .limit(safeLimit)
+                .map(qs -> {
+                    Note note = qs.getNote();         // LAZY일 수 있음 (선택지 1의 특징)
+                    Category category = qs.getCategory(); // LAZY일 수 있음
+
+                    return RecentSessionsResponse.RecentSessionItem.builder()
+                            .sessionId(qs.getId())
+                            .noteId(note != null ? note.getId() : null)
+                            .noteTitle(note != null ? note.getTitle() : null)
+                            .categoryId(category != null ? category.getId() : null)
+                            .categoryName(category != null ? category.getName() : null)
+                            .correctCount(qs.getCorrectCount())
+                            .totalQuestions(qs.getTotalQuestions())
+                            .accuracy(round2(qs.getAccuracy()))
+                            .finishedAt(qs.getFinishedAt())
+                            .build();
+                })
+                .toList();
+
+        return RecentSessionsResponse.builder()
+                .recentSessions(items)
+                .build();
+    }
+
+    private static double round2(Double v) {
+        if (v == null) return 0.0;
+        return Math.round(v * 100.0) / 100.0;
+    }
+
 }
