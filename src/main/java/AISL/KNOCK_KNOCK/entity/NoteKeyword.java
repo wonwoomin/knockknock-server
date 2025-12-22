@@ -37,8 +37,11 @@ public class NoteKeyword {
             columnDefinition = "DATETIME DEFAULT CURRENT_TIMESTAMP")
     private LocalDateTime createdAt;
 
+    // 키워드 삭제 시 해당 키워드를 참조하는 자주 틀린 단어 기록도 삭제
     @OneToMany(mappedBy = "keyword",
             cascade = CascadeType.REMOVE,
             orphanRemoval = true)
     private List<FrequentlyWrongKeyword> wrongKeywords = new ArrayList<>();
 }
+
+

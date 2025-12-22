@@ -1,12 +1,7 @@
 package AISL.KNOCK_KNOCK.controller;
 
-import AISL.KNOCK_KNOCK.dto.note.WrongKeywordResponse;
-import AISL.KNOCK_KNOCK.dto.note.KeywordDeleteResponse;
-import AISL.KNOCK_KNOCK.dto.note.NoteKeywordResponse;
-import AISL.KNOCK_KNOCK.dto.note.KeywordCreateRequest;
-import AISL.KNOCK_KNOCK.dto.note.KeywordCreateResponse;
+import AISL.KNOCK_KNOCK.dto.note.*;
 import AISL.KNOCK_KNOCK.service.NoteKeywordService;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -27,8 +22,8 @@ public class NoteKeywordController {
     @GetMapping("/{noteId}/keywords")
     public List<NoteKeywordResponse> getKeywords(
             @PathVariable Long noteId,
-            @RequestHeader("X-USER-ID") Long userId)
-    {
+            @RequestHeader("X-USER-ID") Long userId
+    ) {
         return keywordService.getKeywords(noteId, userId)
                 .stream()
                 .map(NoteKeywordResponse::from)
@@ -67,7 +62,7 @@ public class NoteKeywordController {
 
     // =========================================
     // ⭐ GET /notes/wrong-keywords?noteId=15
-    // 자주 틀린 단어 조회
+    // 자주 틀린 단어 조회 (조회 전용)
     // =========================================
     @GetMapping("/wrong-keywords")
     public List<WrongKeywordResponse> getWrongKeywords(
@@ -76,7 +71,4 @@ public class NoteKeywordController {
     ) {
         return keywordService.getWrongKeywords(noteId, userId);
     }
-//    wrongCount 증가시키는 API 만들기 (엔티티 변경 없음)
-//📌 Controller 추가
-
 }

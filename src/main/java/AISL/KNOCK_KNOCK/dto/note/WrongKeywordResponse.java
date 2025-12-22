@@ -16,4 +16,3 @@ public record WrongKeywordResponse(
         return new WrongKeywordResponse(id, text, wrongCount, isActive);
     }
 }
-

@@ -44,4 +44,3 @@ public class Category {
             orphanRemoval = true)
     private List<Note> notes = new ArrayList<>();
 }
-

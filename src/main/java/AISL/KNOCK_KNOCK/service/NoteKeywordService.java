@@ -20,7 +20,7 @@ public class NoteKeywordService {
     private final NoteRepository noteRepository;
 
     // ================================
-    // ⭐ GET: 특정 노트의 키워드 전체 조회
+    // ⭐ GET /notes/{noteId}/keywords
     // ================================
     public List<NoteKeyword> getKeywords(Long noteId, Long userId) {
 
@@ -31,11 +31,12 @@ public class NoteKeywordService {
             throw new RuntimeException("조회 권한이 없습니다.");
         }
 
-        return keywordRepository.findByNoteId(noteId);
+        return keywordRepository
+                .findAllByNote_IdOrderByStartOffsetAsc(noteId);
     }
 
     // ================================
-    // ⭐ POST: 키워드 생성
+    // ⭐ POST /notes/{noteId}/keywords
     // ================================
     public NoteKeyword createKeyword(Long noteId, Long userId, KeywordCreateRequest req) {
 
@@ -47,7 +48,7 @@ public class NoteKeywordService {
             throw new RuntimeException("startOffset/endOffset을 입력하세요.");
         }
 
-        if (req.getStartOffset() < 0 || req.getEndOffset() < req.getStartOffset()) {
+        if (req.getStartOffset() < 0 || req.getEndOffset() <= req.getStartOffset()) {
             throw new RuntimeException("offset 값이 유효하지 않습니다.");
         }
 
@@ -58,7 +59,6 @@ public class NoteKeywordService {
             throw new RuntimeException("저장 권한이 없습니다.");
         }
 
-        // ⭐ createdAt 반드시 세팅해야 NOT NULL 오류 해결
         NoteKeyword keyword = NoteKeyword.builder()
                 .note(note)
                 .keywordText(req.getKeywordText())
@@ -71,7 +71,7 @@ public class NoteKeywordService {
     }
 
     // ================================
-    // ⭐ DELETE: 키워드 삭제
+    // ⭐ DELETE /notes/{noteId}/keywords/{keywordId}
     // ================================
     public void deleteKeyword(Long noteId, Long keywordId, Long userId) {
 
@@ -90,7 +90,7 @@ public class NoteKeywordService {
     }
 
     // =====================================
-    // ⭐ GET /wrong-keywords : 자주 틀린 키워드 조회
+    // ⭐ GET /wrong-keywords
     // =====================================
     public List<WrongKeywordResponse> getWrongKeywords(Long noteId, Long userId) {
 
@@ -101,7 +101,8 @@ public class NoteKeywordService {
             throw new RuntimeException("조회 권한이 없습니다.");
         }
 
-        List<NoteKeyword> keywords = keywordRepository.findByNoteId(noteId);
+        List<NoteKeyword> keywords =
+                keywordRepository.findAllByNote_IdOrderByStartOffsetAsc(noteId);
 
         return keywords.stream()
                 .flatMap(k -> k.getWrongKeywords().stream())
@@ -113,5 +114,4 @@ public class NoteKeywordService {
                 ))
                 .toList();
     }
-
 }
