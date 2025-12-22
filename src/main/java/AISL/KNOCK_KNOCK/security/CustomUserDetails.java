@@ -4,6 +4,7 @@ import AISL.KNOCK_KNOCK.entity.User;
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.authority.SimpleGrantedAuthority; // ⭐ 추가
 
 import java.util.Collection;
 import java.util.Collections;
@@ -25,8 +26,10 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // 단순 USER 권한 하나만
-        return Collections.emptyList();
+        // ⭐ USER 권한 1개 추가 (기존 구조 유지)
+        return Collections.singleton(
+                new SimpleGrantedAuthority("ROLE_USER")
+        );
     }
 
     @Override
@@ -45,4 +48,3 @@ public class CustomUserDetails implements UserDetails {
     @Override public boolean isCredentialsNonExpired() { return true; }
     @Override public boolean isEnabled() { return true; }
 }
-
