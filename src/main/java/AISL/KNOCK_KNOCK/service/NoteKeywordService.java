@@ -1,7 +1,7 @@
 package AISL.KNOCK_KNOCK.service;
 
-import AISL.KNOCK_KNOCK.dto.note.KeywordCreateRequest;
-import AISL.KNOCK_KNOCK.dto.note.WrongKeywordResponse;
+import AISL.KNOCK_KNOCK.dto.request.KeywordCreateRequest;
+import AISL.KNOCK_KNOCK.dto.response.WrongKeywordResponse;
 import AISL.KNOCK_KNOCK.entity.Note;
 import AISL.KNOCK_KNOCK.entity.NoteKeyword;
 import AISL.KNOCK_KNOCK.repository.NoteKeywordRepository;

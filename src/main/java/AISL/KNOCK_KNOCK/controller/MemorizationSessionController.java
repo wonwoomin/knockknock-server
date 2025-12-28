@@ -1,7 +1,7 @@
 package AISL.KNOCK_KNOCK.controller;
 
-import AISL.KNOCK_KNOCK.dto.memorization.MemorizationSessionCreateRequest;
-import AISL.KNOCK_KNOCK.dto.memorization.MemorizationSessionResponse;
+import AISL.KNOCK_KNOCK.dto.request.MemorizationSessionCreateRequest;
+import AISL.KNOCK_KNOCK.dto.response.MemorizationSessionResponse;
 import AISL.KNOCK_KNOCK.entity.MemorizationSession;
 import AISL.KNOCK_KNOCK.entity.User;
 import AISL.KNOCK_KNOCK.service.MemorizationSessionService;

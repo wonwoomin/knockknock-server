@@ -1,6 +1,10 @@
 package AISL.KNOCK_KNOCK.controller;
 
-import AISL.KNOCK_KNOCK.dto.note.*;
+import AISL.KNOCK_KNOCK.dto.request.KeywordCreateRequest;
+import AISL.KNOCK_KNOCK.dto.response.KeywordCreateResponse;
+import AISL.KNOCK_KNOCK.dto.response.KeywordDeleteResponse;
+import AISL.KNOCK_KNOCK.dto.response.Note_KeywordResponse;
+import AISL.KNOCK_KNOCK.dto.response.WrongKeywordResponse;
 import AISL.KNOCK_KNOCK.service.NoteKeywordService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,13 +24,13 @@ public class NoteKeywordController {
     // 키워드 전체 조회
     // =========================================
     @GetMapping("/{noteId}/keywords")
-    public List<NoteKeywordResponse> getKeywords(
+    public List<Note_KeywordResponse> getKeywords(
             @PathVariable Long noteId,
             @RequestHeader("X-USER-ID") Long userId
     ) {
         return keywordService.getKeywords(noteId, userId)
                 .stream()
-                .map(NoteKeywordResponse::from)
+                .map(Note_KeywordResponse::from)
                 .toList();
     }
 

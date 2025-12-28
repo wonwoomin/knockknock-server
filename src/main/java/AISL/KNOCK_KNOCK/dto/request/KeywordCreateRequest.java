@@ -1,4 +1,4 @@
-package AISL.KNOCK_KNOCK.dto.note;
+package AISL.KNOCK_KNOCK.dto.request;
 
 import lombok.Getter;
 

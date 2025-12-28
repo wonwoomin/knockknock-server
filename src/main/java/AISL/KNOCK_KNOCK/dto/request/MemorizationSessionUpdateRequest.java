@@ -1,4 +1,4 @@
-package AISL.KNOCK_KNOCK.dto.memorization;
+package AISL.KNOCK_KNOCK.dto.request;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;

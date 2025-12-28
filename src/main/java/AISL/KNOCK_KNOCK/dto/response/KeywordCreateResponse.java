@@ -1,4 +1,4 @@
-package AISL.KNOCK_KNOCK.dto.note;
+package AISL.KNOCK_KNOCK.dto.response;
 
 import AISL.KNOCK_KNOCK.entity.NoteKeyword;
 import lombok.Builder;

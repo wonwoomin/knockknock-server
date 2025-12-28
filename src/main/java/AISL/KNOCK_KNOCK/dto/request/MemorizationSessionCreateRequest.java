@@ -1,4 +1,4 @@
-package AISL.KNOCK_KNOCK.dto.memorization;
+package AISL.KNOCK_KNOCK.dto.request;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;

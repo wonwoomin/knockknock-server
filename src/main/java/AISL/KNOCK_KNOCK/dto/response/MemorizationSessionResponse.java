@@ -1,4 +1,4 @@
-package AISL.KNOCK_KNOCK.dto.memorization;
+package AISL.KNOCK_KNOCK.dto.response;
 
 import AISL.KNOCK_KNOCK.entity.MemorizationSession;
 import lombok.Builder;
