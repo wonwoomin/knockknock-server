@@ -1,6 +1,11 @@
 package AISL.KNOCK_KNOCK.service;
 
-import AISL.KNOCK_KNOCK.dto.category.*;
+import AISL.KNOCK_KNOCK.dto.request.CategoryCreateRequest;
+import AISL.KNOCK_KNOCK.dto.request.CategoryReorderRequest;
+import AISL.KNOCK_KNOCK.dto.request.CategoryUpdateRequest;
+import AISL.KNOCK_KNOCK.dto.response.CategoryDeleteResponse;
+import AISL.KNOCK_KNOCK.dto.response.CategoryReorderResponse;
+import AISL.KNOCK_KNOCK.dto.response.CategoryResponseDto;
 import AISL.KNOCK_KNOCK.entity.Category;
 import AISL.KNOCK_KNOCK.entity.User;
 import AISL.KNOCK_KNOCK.exception.ApiException;

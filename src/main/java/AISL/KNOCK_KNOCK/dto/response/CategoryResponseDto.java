@@ -1,4 +1,4 @@
-package AISL.KNOCK_KNOCK.dto.category;
+package AISL.KNOCK_KNOCK.dto.response;
 
 import AISL.KNOCK_KNOCK.entity.Category;
 import lombok.AllArgsConstructor;

@@ -1,12 +1,12 @@
 package AISL.KNOCK_KNOCK.controller;
 
-import AISL.KNOCK_KNOCK.dto.category.CategoryCreateRequest;
-import AISL.KNOCK_KNOCK.dto.category.CategoryDeleteResponse;
-import AISL.KNOCK_KNOCK.dto.category.CategoryListResponseDto;
-import AISL.KNOCK_KNOCK.dto.category.CategoryReorderRequest;
-import AISL.KNOCK_KNOCK.dto.category.CategoryReorderResponse;
-import AISL.KNOCK_KNOCK.dto.category.CategoryResponseDto;
-import AISL.KNOCK_KNOCK.dto.category.CategoryUpdateRequest;
+import AISL.KNOCK_KNOCK.dto.request.CategoryCreateRequest;
+import AISL.KNOCK_KNOCK.dto.response.CategoryDeleteResponse;
+import AISL.KNOCK_KNOCK.dto.response.CategoryListResponseDto;
+import AISL.KNOCK_KNOCK.dto.request.CategoryReorderRequest;
+import AISL.KNOCK_KNOCK.dto.response.CategoryReorderResponse;
+import AISL.KNOCK_KNOCK.dto.response.CategoryResponseDto;
+import AISL.KNOCK_KNOCK.dto.request.CategoryUpdateRequest;
 import AISL.KNOCK_KNOCK.security.CustomUserDetails;
 import AISL.KNOCK_KNOCK.service.CategoryService;
 import jakarta.validation.Valid;
