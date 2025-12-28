@@ -1,6 +1,6 @@
 package AISL.KNOCK_KNOCK.service;
 
-import AISL.KNOCK_KNOCK.dto.response.record.NoteRecordResponse;
+import AISL.KNOCK_KNOCK.dto.response.NoteRecordResponse;
 import AISL.KNOCK_KNOCK.entity.Category;
 import AISL.KNOCK_KNOCK.entity.Note;
 import AISL.KNOCK_KNOCK.entity.QuizSession;

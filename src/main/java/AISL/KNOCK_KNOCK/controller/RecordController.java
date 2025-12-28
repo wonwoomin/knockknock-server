@@ -1,7 +1,7 @@
 package AISL.KNOCK_KNOCK.controller;
 
 import AISL.KNOCK_KNOCK.dto.response.RecentSessionsResponse;
-import AISL.KNOCK_KNOCK.dto.response.record.NoteRecordResponse;
+import AISL.KNOCK_KNOCK.dto.response.NoteRecordResponse;
 import AISL.KNOCK_KNOCK.exception.ApiException;
 import AISL.KNOCK_KNOCK.security.CustomUserDetails;
 import AISL.KNOCK_KNOCK.service.RecordService;
