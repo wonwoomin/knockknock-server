@@ -12,6 +12,7 @@ import AISL.KNOCK_KNOCK.repository.NoteRepository;
 import AISL.KNOCK_KNOCK.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,7 +74,7 @@ public class NoteService {
     }
 
     // 노트 상세 조회
-    @Transactional(readOnly = true)
+    @Transactional
     public NoteDetailResponse getNoteDetail(Long userId, Long noteId) {
 
         // 1) 노트 조회
@@ -87,6 +88,11 @@ public class NoteService {
         if (!note.getUser().getId().equals(userId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "조회 권한이 없습니다.");
         }
+        // ✅ 최근 열람 시간 갱신 (updatedAt 자동변경 방지)
+        LocalDateTime now = LocalDateTime.now();
+        noteRepository.touchLastViewedAt(userId, noteId, now);
+
+        note.setLastViewedAt(now);
 
         // 3) 키워드 목록 매핑
         List<NoteKeywordResponse> keywordResponses = note.getKeywords().stream()
@@ -131,6 +137,30 @@ public class NoteService {
                 .createdAt(file.getCreatedAt())
                 .build();
     }
+    // ✅ 최근 사용한 노트 목록 (무조건 2개만)
+    @Transactional(readOnly = true)
+    public List<NoteListResponse> getRecentNotes(Long userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.UNAUTHORIZED,
+                        "사용자를 찾을 수 없습니다."
+                ));
+
+        List<Note> notes = noteRepository.findByUserOrderByLastViewedAtDesc(
+                user,
+                PageRequest.of(0, 2) // ✅ 고정 2개
+        );
+
+        return notes.stream()
+                .map(note -> NoteListResponse.builder()
+                        .id(note.getId())
+                        .title(note.getTitle())
+                        .categoryId(note.getCategory() != null ? note.getCategory().getId() : null)
+                        .build())
+                .collect(Collectors.toList());
+    }
+
 
     // 노트 생성
     public NoteCreateResponse createNote(Long userId, NoteCreateRequest request) {
@@ -171,6 +201,7 @@ public class NoteService {
                 .title(request.getTitle())
                 .contentHtml("")        // 기본값
                 .sortOrder(nextSortOrder)
+                .lastViewedAt(now)
                 .createdAt(now)
                 .updatedAt(now)
                 .build();

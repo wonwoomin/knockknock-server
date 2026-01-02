@@ -41,6 +41,15 @@ public class NoteController {
         return noteService.getNoteDetail(userId, noteId);
     }
 
+    // ✅ 최근 사용 노트 목록 조회 (로그인 유저 기준, 최근 노트 2개 조회)
+    @GetMapping("/notes/recent")
+    public List<NoteListResponse> getRecentNotes(
+            @AuthenticationPrincipal CustomUserDetails principal
+    ) {
+        Long userId = principal.getId();
+        return noteService.getRecentNotes(userId);
+    }
+
     // 노트 생성
     @PostMapping("/notes")
     public NoteCreateResponse createNote(
