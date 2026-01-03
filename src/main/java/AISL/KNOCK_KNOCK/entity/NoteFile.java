@@ -25,6 +25,7 @@ public class NoteFile {
     @Column(nullable = false)
     private String originalName;
 
+    // DB에는 S3 key 저장: notes/{noteId}/{uuid}.png
     @Column(nullable = false)
     private String storedPath;
 
@@ -34,5 +35,10 @@ public class NoteFile {
     @Column(nullable = false,
             columnDefinition = "DATETIME DEFAULT CURRENT_TIMESTAMP")
     private LocalDateTime createdAt;
+
+    @PrePersist
+    void prePersist() {
+        if (createdAt == null) createdAt = LocalDateTime.now();
+    }
 }
 
