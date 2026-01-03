@@ -29,6 +29,7 @@ public class NoteService {
     private final CategoryRepository categoryRepository;
     private final NoteRepository noteRepository;
     private final UserRepository userRepository;
+    private final S3StorageService s3StorageService;
 
     // 노트 목록 조회 (유저 + 카테고리 기준)
     @Transactional(readOnly = true)
@@ -127,12 +128,19 @@ public class NoteService {
                 .build();
     }
 
+    // 수정: DB에는 key가 들어있고, 응답에서는 URL로 변환해서 내려줌
     private NoteFileResponse toFileResponse(NoteFile file) {
+        String stored = file.getStoredPath();
+
+        String url = (stored != null && (stored.startsWith("http://") || stored.startsWith("https://")))
+                ? stored
+                : s3StorageService.toUrl(stored);
+
         return NoteFileResponse.builder()
                 .id(file.getId())
                 .noteId(file.getNote().getId())
                 .originalName(file.getOriginalName())
-                .storedPath(file.getStoredPath())
+                .storedPath(url)
                 .fileSize(file.getFileSize())
                 .createdAt(file.getCreatedAt())
                 .build();
@@ -443,6 +451,18 @@ public class NoteService {
             throw new ApiException(HttpStatus.FORBIDDEN, "삭제 권한이 없습니다.");
         }
 
+        // S3 먼저 정리 (DB storedPath = key 가정, 예전 URL 데이터 혼재 가능성도 방어)
+        for (NoteFile f : note.getFiles()) {
+            String key = f.getStoredPath();
+            if (key != null && !(key.startsWith("http://") || key.startsWith("https://"))) {
+                try {
+                    s3StorageService.deleteByKey(key);
+                } catch (Exception ignored) {
+                    // S3 삭제 실패가 노트 삭제를 막지 않게 하려면 무시
+                    // 필요하면 여기서 로그 처리
+                }
+            }
+        }
         // 3) 삭제 (cascade = REMOVE로 연쇄 삭제)
         noteRepository.delete(note);
 
