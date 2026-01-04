@@ -21,7 +21,8 @@ public class S3StorageService {
 
     public UploadResult uploadNoteImage(Long userId, Long noteId, MultipartFile file) throws IOException {
         String ext = resolveExt(file);
-        String key = "users/" + userId + "/notes/" + noteId + "/" + UUID.randomUUID() + ext;
+        String membersName = props.getMembersName().trim();
+        String key = "members/" + membersName + "/users/" + userId + "/notes/" + noteId + "/" + UUID.randomUUID() + ext;
 
         PutObjectRequest putReq = PutObjectRequest.builder()
                 .bucket(props.getBucket())
