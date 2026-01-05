@@ -39,3 +39,7 @@ out/
 # Spring Boot sevrets
 src/main/resources/application.properties
 src/main/resources/application-*.properties
+
+### DS_Store 삭제 ###
+.DS_Store
+**/.DS_Store
