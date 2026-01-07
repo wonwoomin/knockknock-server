@@ -35,7 +35,8 @@ out/
 
 ### VS Code ###
 .vscode/
-
-# Spring Boot secrets
+### git ignore ###
 src/main/resources/application.properties
-src/main/resources/application-*.properties
+### DS_Store 삭제 ###
+.DS_Store
+**/.DS_Store

@@ -12,6 +12,7 @@ import AISL.KNOCK_KNOCK.repository.NoteRepository;
 import AISL.KNOCK_KNOCK.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +29,7 @@ public class NoteService {
     private final CategoryRepository categoryRepository;
     private final NoteRepository noteRepository;
     private final UserRepository userRepository;
+    private final S3StorageService s3StorageService;
 
     // 노트 목록 조회 (유저 + 카테고리 기준)
     @Transactional(readOnly = true)
@@ -73,7 +75,7 @@ public class NoteService {
     }
 
     // 노트 상세 조회
-    @Transactional(readOnly = true)
+    @Transactional
     public NoteDetailResponse getNoteDetail(Long userId, Long noteId) {
 
         // 1) 노트 조회
@@ -87,6 +89,11 @@ public class NoteService {
         if (!note.getUser().getId().equals(userId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "조회 권한이 없습니다.");
         }
+        // ✅ 최근 열람 시간 갱신 (updatedAt 자동변경 방지)
+        LocalDateTime now = LocalDateTime.now();
+        noteRepository.touchLastViewedAt(userId, noteId, now);
+
+        note.setLastViewedAt(now);
 
         // 3) 키워드 목록 매핑
         List<NoteKeywordResponse> keywordResponses = note.getKeywords().stream()
@@ -121,16 +128,47 @@ public class NoteService {
                 .build();
     }
 
+    // 수정: DB에는 key가 들어있고, 응답에서는 URL로 변환해서 내려줌
     private NoteFileResponse toFileResponse(NoteFile file) {
+        String stored = file.getStoredPath();
+
+        String url = (stored != null && (stored.startsWith("http://") || stored.startsWith("https://")))
+                ? stored
+                : s3StorageService.toUrl(stored);
+
         return NoteFileResponse.builder()
                 .id(file.getId())
                 .noteId(file.getNote().getId())
                 .originalName(file.getOriginalName())
-                .storedPath(file.getStoredPath())
+                .storedPath(url)
                 .fileSize(file.getFileSize())
                 .createdAt(file.getCreatedAt())
                 .build();
     }
+    // ✅ 최근 사용한 노트 목록 (무조건 2개만)
+    @Transactional(readOnly = true)
+    public List<NoteListResponse> getRecentNotes(Long userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.UNAUTHORIZED,
+                        "사용자를 찾을 수 없습니다."
+                ));
+
+        List<Note> notes = noteRepository.findByUserOrderByLastViewedAtDesc(
+                user,
+                PageRequest.of(0, 2) // ✅ 고정 2개
+        );
+
+        return notes.stream()
+                .map(note -> NoteListResponse.builder()
+                        .id(note.getId())
+                        .title(note.getTitle())
+                        .categoryId(note.getCategory() != null ? note.getCategory().getId() : null)
+                        .build())
+                .collect(Collectors.toList());
+    }
+
 
     // 노트 생성
     public NoteCreateResponse createNote(Long userId, NoteCreateRequest request) {
@@ -171,6 +209,7 @@ public class NoteService {
                 .title(request.getTitle())
                 .contentHtml("")        // 기본값
                 .sortOrder(nextSortOrder)
+                .lastViewedAt(now)
                 .createdAt(now)
                 .updatedAt(now)
                 .build();
@@ -412,6 +451,18 @@ public class NoteService {
             throw new ApiException(HttpStatus.FORBIDDEN, "삭제 권한이 없습니다.");
         }
 
+        // S3 먼저 정리 (DB storedPath = key 가정, 예전 URL 데이터 혼재 가능성도 방어)
+        for (NoteFile f : note.getFiles()) {
+            String key = f.getStoredPath();
+            if (key != null && !(key.startsWith("http://") || key.startsWith("https://"))) {
+                try {
+                    s3StorageService.deleteByKey(key);
+                } catch (Exception ignored) {
+                    // S3 삭제 실패가 노트 삭제를 막지 않게 하려면 무시
+                    // 필요하면 여기서 로그 처리
+                }
+            }
+        }
         // 3) 삭제 (cascade = REMOVE로 연쇄 삭제)
         noteRepository.delete(note);
 

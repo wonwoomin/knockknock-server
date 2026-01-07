@@ -22,7 +22,7 @@ public class Note {
     private Long id;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)  // 아직 유저 코드가 없어서 테스트용으로 임시적으로 nullable = true로 설정
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
     @ManyToOne(optional = true, fetch = FetchType.LAZY)
@@ -38,6 +38,10 @@ public class Note {
     @Column(nullable = false)
     @Builder.Default
     private Integer sortOrder = 0;
+
+    // ✅ 최근 사용(열람) 시간
+    @Column(name = "last_viewed_at")
+    private LocalDateTime lastViewedAt;
 
     @Column(nullable = false,
             columnDefinition = "DATETIME DEFAULT CURRENT_TIMESTAMP")
