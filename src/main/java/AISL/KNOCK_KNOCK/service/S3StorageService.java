@@ -11,7 +11,7 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.IOException;
 import java.util.UUID;
-
+import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class S3StorageService {
@@ -46,7 +46,13 @@ public class S3StorageService {
                 .key(key)
                 .build());
     }
+    public void deleteAllByKeys(List<String> keys) {
+        if (keys == null || keys.isEmpty()) return;
 
+        for (String key : keys) {
+            deleteByKey(key);
+        }
+    }
     public String toUrl(String key) {
         if (key == null) return null;
         return props.getPublicBaseUrl() + "/" + key;

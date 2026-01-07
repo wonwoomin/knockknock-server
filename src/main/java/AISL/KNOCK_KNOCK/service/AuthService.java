@@ -8,6 +8,7 @@ import AISL.KNOCK_KNOCK.dto.response.MessageResponse;
 import AISL.KNOCK_KNOCK.dto.response.SignupResponse;
 import AISL.KNOCK_KNOCK.entity.User;
 import AISL.KNOCK_KNOCK.exception.ApiException;
+import AISL.KNOCK_KNOCK.repository.NoteFileRepository;
 import AISL.KNOCK_KNOCK.repository.UserRepository;
 import AISL.KNOCK_KNOCK.security.CustomUserDetails;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,6 +25,8 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -33,6 +36,8 @@ public class AuthService {
     private final EmailVerificationService emailVerificationService;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
+    private final NoteFileRepository noteFileRepository;
+    private final S3StorageService s3StorageService;
     // POST /auth/signup
     public SignupResponse signup(SignupRequest request) {
 
@@ -122,11 +127,19 @@ public class AuthService {
 
     // DELETE /auth/user
     public MessageResponse deleteCurrentUser(Long userId) {
+
         User user = userRepository.findById(userId)
                 .orElseThrow(() ->
                         new ApiException(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다.")
                 );
 
+        // ✅ 1) User 삭제 전에 S3 key 먼저 확보
+        List<String> keys = noteFileRepository.findAllStoredPathsByUserId(userId);
+
+        // ✅ 2) S3 실제 파일 삭제
+        s3StorageService.deleteAllByKeys(keys);
+
+        // ✅ 3) DB 삭제 (엔티티 cascade로 연관 데이터 삭제)
         userRepository.delete(user);
 
         return new MessageResponse("회원 탈퇴가 완료되었습니다.");
