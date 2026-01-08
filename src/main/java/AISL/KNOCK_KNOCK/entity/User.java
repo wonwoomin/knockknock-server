@@ -60,16 +60,5 @@ public class User {
     @Builder.Default
     private List<Note> notes = new ArrayList<>();
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    @Builder.Default
-    private List<QuizSession> quizSessions = new ArrayList<>();
-
-    @OneToMany(mappedBy = "user", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    @Builder.Default
-    private List<MemorizationSession> memorizationSessions = new ArrayList<>();
-
-    @OneToMany(mappedBy = "user", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    @Builder.Default
-    private List<FrequentlyWrongKeyword> frequentlyWrongKeywords = new ArrayList<>();
 
 }
