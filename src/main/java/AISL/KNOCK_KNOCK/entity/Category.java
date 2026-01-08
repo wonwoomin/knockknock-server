@@ -44,4 +44,7 @@ public class Category {
             orphanRemoval = true)
     private List<Note> notes = new ArrayList<>();
 
+    @OneToMany(mappedBy = "category", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @Builder.Default
+    private List<QuizSession> quizSessions = new ArrayList<>();
 }
