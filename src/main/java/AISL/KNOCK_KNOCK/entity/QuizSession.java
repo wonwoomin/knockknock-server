@@ -27,8 +27,8 @@ public class QuizSession {
     @JoinColumn(name = "note_id", nullable = false)
     private Note note;
 
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id", nullable = false)
+    @ManyToOne(optional = true, fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id", nullable = true)
     private Category category;
 
     @Column(nullable = false)
