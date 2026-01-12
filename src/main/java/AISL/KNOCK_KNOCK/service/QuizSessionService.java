@@ -43,8 +43,13 @@ public class QuizSessionService {
     @Transactional
     public QuizSessionCreateResponse createSession(Long userId, QuizSessionCreateRequest req) {
 
+
         Note note = noteRepository.findById(req.getNoteId())
                 .orElseThrow(() -> new RuntimeException("노트를 찾을 수 없습니다."));
+
+        if (!note.getUser().getId().equals(userId)) {
+            throw new RuntimeException("다른 사용자의 노트로 퀴즈를 생성할 수 없습니다.");
+        }
 
         List<NoteKeyword> keywords = noteKeywordRepository.findAllByNote_Id(note.getId());
         if (keywords.isEmpty()) {
@@ -116,6 +121,11 @@ public class QuizSessionService {
 
         QuizSession session = quizSessionRepository.findById(sessionId)
                 .orElseThrow(() -> new RuntimeException("세션을 찾을 수 없습니다."));
+
+        // 권한 체크 (세션 소유자와 로그인 사용자 일치)
+        if (!session.getUser().getId().equals(userId)) {
+            throw new RuntimeException("다른 사용자의 퀴즈 세션은 조회할 수 없습니다.");
+        }
 
         String status = (session.getFinishedAt() == null)
                 ? "IN_PROGRESS"
