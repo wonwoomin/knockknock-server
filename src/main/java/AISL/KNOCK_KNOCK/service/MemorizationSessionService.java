@@ -7,6 +7,9 @@ import AISL.KNOCK_KNOCK.entity.User;
 import AISL.KNOCK_KNOCK.exception.ApiException;
 import AISL.KNOCK_KNOCK.repository.MemorizationSessionRepository;
 import AISL.KNOCK_KNOCK.repository.NoteRepository;
+import AISL.KNOCK_KNOCK.repository.UserRepository;
+// ✅ [추가] userId → User 조회용
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -22,15 +25,26 @@ public class MemorizationSessionService {
     private final MemorizationSessionRepository memorizationSessionRepository;
     private final NoteRepository noteRepository;
 
+    // ✅ [추가]
+    // Controller에서 userId만 내려주므로 Service에서 User 조회 책임 가짐
+    private final UserRepository userRepository;
+
     /* ==================================================
        POST /memorization-sessions
        암기 세션 시작
        ================================================== */
-    public MemorizationSession create(Long noteId, User user) {
+    public MemorizationSession create(Long noteId, Long userId) {
+        // ✅ [수정] User → userId 기반 시그니처
 
         if (noteId == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "노트 ID를 입력하세요.");
         }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new ApiException(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다.")
+                );
+        // ✅ [추가] 인증된 사용자 조회
 
         Note note = noteRepository.findById(noteId)
                 .orElseThrow(() ->
@@ -65,14 +79,15 @@ public class MemorizationSessionService {
        GET /memorization-sessions/{sessionId}
        이어하기 조회
        ================================================== */
-    public MemorizationSession getSession(Long sessionId, User user) {
+    public MemorizationSession getSession(Long sessionId, Long userId) {
+        // ✅ [수정] User → userId
 
         MemorizationSession session = memorizationSessionRepository.findById(sessionId)
                 .orElseThrow(() ->
                         new ApiException(HttpStatus.NOT_FOUND, "세션을 찾을 수 없습니다.")
                 );
 
-        if (!session.getUser().getId().equals(user.getId())) {
+        if (!session.getUser().getId().equals(userId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "조회 권한이 없습니다.");
         }
 
@@ -86,7 +101,8 @@ public class MemorizationSessionService {
     public MemorizationSession updateSession(
             Long sessionId,
             MemorizationSessionUpdateRequest request,
-            User user
+            Long userId
+            // ✅ [수정] User → userId
     ) {
         if (request == null || request.hasNoUpdateField()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "수정할 값이 없습니다.");
@@ -97,7 +113,7 @@ public class MemorizationSessionService {
                         new ApiException(HttpStatus.NOT_FOUND, "세션을 찾을 수 없습니다.")
                 );
 
-        if (!session.getUser().getId().equals(user.getId())) {
+        if (!session.getUser().getId().equals(userId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "수정 권한이 없습니다.");
         }
 
@@ -124,22 +140,15 @@ public class MemorizationSessionService {
         }
 
         return html
-                // 줄바꿈 태그 처리
                 .replaceAll("(?i)<br\\s*/?>", "\n")
                 .replaceAll("(?i)</p>", "\n")
                 .replaceAll("(?i)</div>", "\n")
                 .replaceAll("(?i)</li>", "\n")
-
-                // 나머지 태그 제거
                 .replaceAll("<[^>]+>", "")
-
-                // HTML 엔티티 최소 처리
                 .replace("&nbsp;", " ")
                 .replace("&lt;", "<")
                 .replace("&gt;", ">")
                 .replace("&amp;", "&")
-
-                // 연속 줄바꿈 정리
                 .replaceAll("\\n{2,}", "\n")
                 .trim();
     }

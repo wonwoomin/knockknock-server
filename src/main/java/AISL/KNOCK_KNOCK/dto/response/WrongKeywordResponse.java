@@ -6,13 +6,7 @@ public record WrongKeywordResponse(
         int wrongCount,
         boolean isActive
 ) {
-
-    public static WrongKeywordResponse of(
-            Long id,
-            String text,
-            int wrongCount,
-            boolean isActive
-    ) {
+    public static WrongKeywordResponse of(Long id, String text, int wrongCount, boolean isActive) {
         return new WrongKeywordResponse(id, text, wrongCount, isActive);
     }
 }
