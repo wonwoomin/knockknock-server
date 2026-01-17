@@ -6,6 +6,8 @@ import AISL.KNOCK_KNOCK.entity.Note;
 import AISL.KNOCK_KNOCK.entity.NoteKeyword;
 import AISL.KNOCK_KNOCK.repository.NoteKeywordRepository;
 import AISL.KNOCK_KNOCK.repository.NoteRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,9 +22,12 @@ public class NoteKeywordService {
     private final NoteKeywordRepository keywordRepository;
     private final NoteRepository noteRepository;
 
+    // ✅ QuizQuestion과의 연결을 끊기 위해 EntityManager 주입
+    @PersistenceContext
+    private EntityManager em;
+
     /**
      * 1. 키워드 생성
-     * 사용자의 노트 소유권을 확인한 후 새로운 키워드를 생성합니다.
      */
     @Transactional
     public NoteKeyword createKeyword(Long noteId, Long userId, KeywordCreateRequest req) {
@@ -41,59 +46,62 @@ public class NoteKeywordService {
 
     /**
      * 2. 키워드 전체 조회
-     * 특정 노트에 등록된 모든 키워드를 시작 위치(offset) 순으로 정렬하여 반환합니다.
      */
     @Transactional(readOnly = true)
     public List<NoteKeyword> getKeywords(Long noteId, Long userId) {
         validateNoteOwner(noteId, userId);
-        // Repository에서 오프셋 순 정렬 조회 메서드 호출
         return keywordRepository.findAllByNote_IdOrderByStartOffsetAsc(noteId);
     }
 
     /**
-     * 3. 키워드 삭제
-     * 키워드 존재 여부와 권한을 확인한 후 삭제를 수행합니다.
+     * 3. 키워드 삭제 (수정됨)
+     * DELETE /notes/{noteId}/keywords/{keywordId}
+     * 분석하신 500 에러(FK 제약)를 해결하기 위해 삭제 전 참조 관계를 NULL로 업데이트합니다.
      */
     @Transactional
     public void deleteKeyword(Long noteId, Long keywordId, Long userId) {
-        // 1. 키워드 존재 확인
+        // 1) 키워드 존재 확인 (실패 시 404 메시지)
         NoteKeyword keyword = keywordRepository.findById(keywordId)
                 .orElseThrow(() -> new RuntimeException("키워드를 찾을 수 없습니다."));
 
-        // 2. 권한 확인 (노트 작성자와 요청자가 같은지 검증)
+        // 2) 권한 확인 (실패 시 403 메시지)
         if (!keyword.getNote().getUser().getId().equals(userId)) {
             throw new RuntimeException("삭제 권한이 없습니다.");
         }
 
+        // 3) ✅ [핵심 수정] FK 제약 조건 해결 및 퀴즈 출제 제외 로직
+        // QuizQuestion 테이블에서 이 키워드를 참조하는 레코드들의 keyword_id를 NULL로 변경
+        em.createQuery("UPDATE QuizQuestion q SET q.keyword = null WHERE q.keyword.id = :keywordId")
+                .setParameter("keywordId", keywordId)
+                .executeUpdate();
+
+        // 4) 키워드 실제 삭제
+        // NoteKeyword 엔티티의 cascade = CascadeType.REMOVE 설정으로 관련 오답 기록도 함께 삭제됨
         keywordRepository.delete(keyword);
     }
 
     /**
-     * 4. 자주 틀린 단어 리스트 조회 (API 요구사항 반영)
-     * 특정 노트의 키워드들과 연관된 모든 오답 리스트를 응답 규격에 맞게 조회합니다.
+     * 4. 자주 틀린 단어 리스트 조회
      */
     @Transactional(readOnly = true)
     public List<WrongKeywordResponse> getWrongKeywords(Long noteId, Long userId) {
-        // 권한 검증
         validateNoteOwner(noteId, userId);
 
-        // 해당 노트의 모든 키워드 조회
         List<NoteKeyword> keywords = keywordRepository.findAllByNote_IdOrderByStartOffsetAsc(noteId);
 
-        // 각 키워드에 속한 WrongKeyword 리스트를 펴서(flatMap) DTO로 변환
         return keywords.stream()
                 .flatMap(k -> k.getWrongKeywords().stream())
                 .map(fw -> WrongKeywordResponse.of(
-                        fw.getKeyword().getId(),        // 오답의 원본 키워드 ID
-                        fw.getKeyword().getKeywordText(), // 키워드 텍스트
-                        fw.getWrongCount(),              // 틀린 횟수
-                        fw.getIsActive()                // 활성 상태
+                        fw.getKeyword().getId(),
+                        fw.getKeyword().getKeywordText(),
+                        fw.getWrongCount(),
+                        fw.getIsActive()
                 ))
                 .toList();
     }
 
     /**
-     * [공통] 노트 소유권 검증 메서드
+     * [공통] 노트 소유권 검증 및 예외 처리
      */
     private Note validateNoteOwner(Long noteId, Long userId) {
         Note note = noteRepository.findById(noteId)
