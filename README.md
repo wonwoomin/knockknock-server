@@ -19,12 +19,13 @@
 ## 구조
 
 ```mermaid
-flowchart LR
-    U[사용자] --> F["프론트엔드<br/>React"]
-    F -->|"REST API, 세션 쿠키"| S
+flowchart TB
+    U[사용자] --> F["프론트엔드 (React)"]
+    F -->|"REST API, 세션 쿠키"| A
     subgraph S["백엔드 서버 (이 저장소)"]
-        direction TB
-        A["Spring Security<br/>로그인 확인"] --> C["Controller"] --> V["Service<br/>권한 검사, 퀴즈 채점"] --> R["Repository<br/>Spring Data JPA"]
+        A["Spring Security<br/>로그인 확인"] --> C["Controller"]
+        C --> V["Service<br/>권한 검사, 퀴즈 채점"]
+        V --> R["Repository<br/>Spring Data JPA"]
     end
     R --> D[("MySQL")]
     V -->|"노트 이미지"| O["AWS S3"]
