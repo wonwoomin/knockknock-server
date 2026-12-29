@@ -6,6 +6,31 @@
 
 이 저장소는 [팀 저장소](https://github.com/YonginUniv-AI-Service-LAB/YIU-AISL-KnockKnock-Server)를 포크해 README를 추가한 것입니다. 팀원들의 커밋 기록도 그대로 있습니다.
 
+## 화면
+
+| 메인 | 노트 작성 |
+| :---: | :---: |
+| <img src="docs/images/main.png" width="420" alt="메인 화면"> | <img src="docs/images/note.png" width="420" alt="노트에서 외울 단어를 키워드로 지정한 화면"> |
+| **퀴즈 채점** | **학습 기록** |
+| <img src="docs/images/quiz.png" width="420" alt="빈칸 퀴즈를 채점한 화면"> | <img src="docs/images/record.png" width="420" alt="노트별 정답률과 최근 퀴즈 결과 화면"> |
+
+이 서버와 [프론트엔드](https://github.com/YonginUniv-AI-Service-LAB/YIU-AISL-KnockKnock)를 로컬에서 함께 실행하고 예시 데이터를 넣어 캡처했습니다. 화면은 프론트엔드 팀원들이 만들었습니다.
+
+## 구조
+
+```mermaid
+flowchart LR
+    U[사용자] --> F["프론트엔드<br/>React"]
+    F -->|"REST API, 세션 쿠키"| S
+    subgraph S["백엔드 서버 (이 저장소)"]
+        direction TB
+        A["Spring Security<br/>로그인 확인"] --> C["Controller"] --> V["Service<br/>권한 검사, 퀴즈 채점"] --> R["Repository<br/>Spring Data JPA"]
+    end
+    R --> D[("MySQL")]
+    V -->|"노트 이미지"| O["AWS S3"]
+    V -->|"인증번호"| M["Gmail SMTP"]
+```
+
 ## 주요 기능
 
 | 영역 | 내용 |
